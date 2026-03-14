@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Add A Friend</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* Reset some default styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Body style */
+body {
+    font-family: 'Roboto', sans-serif;
+    background: #f5f7fa;
+    color: #333;
+}
+
+/* Container */
+.container {
+    max-width: 900px;
+    margin: 50px auto;
+    background: #fff;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1f3c88;
+}
+
+.header p {
+    color: #666;
+    font-size: 14px;
+}
+
+/* Form Elements */
+form label {
+    font-weight: 500;
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+form input[type="text"],
+form input[type="number"],
+form select,
+form textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+form input[type="text"]:focus,
+form input[type="number"]:focus,
+form select:focus,
+form textarea:focus {
+    border-color: #1f3c88;
+    outline: none;
+}
+
+/* Row Flex */
+.row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.row > div {
+    flex: 1;
+}
+
+/* Radio and checkbox groups */
+input[type="radio"],
+input[type="checkbox"] {
+    margin-right: 8px;
+}
+
+/* Buttons */
+button {
+    background: #1f3c88;
+    color: #fff;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #16326b;
+}
+
+/* Photo upload */
+.photo-section {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.photo-box {
+    width: 180px;
+    height: 180px;
+    margin: auto;
+    border: 2px dashed #ccc;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.photo-box:hover {
+    border-color: #1f3c88;
+}
+
+.photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+#uploadText {
+    font-weight: bold;
+    color: #888;
+    z-index: 1;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Small text input */
+.small {
+    width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .row {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Add A Friend</h1>
+        <p>Fill in the information below to add a new friend</p>
+    </div>
+
+    <form action="save_friend.php" method="POST" enctype="multipart/form-data">
+
+        <!-- Photo Upload -->
+        <div class="photo-section">
+            <div class="photo-box" onclick="uploadPhoto()">
+                <span id="uploadText">UPLOAD PHOTO</span>
+                <img id="photoPreview">
+            </div>
+            <p style="margin:10px 0;">OR</p>
+            <button type="button" onclick="uploadPhoto()">CHOOSE PHOTO</button>
+            <input type="file" name="photo" id="photoInput" accept="image/*" class="hidden" onchange="loadPhoto(event)">
+        </div>
+
+        <!-- Full Name -->
+        <label>Full Name</label>
+        <input type="text" name="fullname" required>
+
+        <div class="row">
+            <div>
+                <label>Birthday</label>
+                <input type="text" name="birthday" placeholder="mm/dd/yyyy" class="small">
+            </div>
+
+            <div>
+                <label>Age</label>
+                <input type="number" name="age" class="small">
+            </div>
+        </div>
+
+        <div class="row">
+            <div>
+                <label>Gender</label><br>
+                <input type="radio" name="gender" value="Female" onclick="hideGenderOther()"> Female
+                <input type="radio" name="gender" value="Male" onclick="hideGenderOther()"> Male
+                <input type="radio" name="gender" value="Other" onclick="showGenderOther()"> Other
+                <input type="text" name="genderSpecify" id="genderSpecify" placeholder="Specify gender" class="small hidden">
+            </div>
+
+            <div>
+                <label>Preferred Color</label><br>
+                <input type="checkbox" name="color[]" value="Purple"> Purple
+                <input type="checkbox" name="color[]" value="Red"> Red
+                <input type="checkbox" name="color[]" value="Blue"> Blue
+                <input type="checkbox" name="color[]" value="Green"> Green
+                <input type="checkbox" id="colorOther" onclick="toggleColorOther()"> Other
+                <input type="text" name="colorSpecify" id="colorSpecify" placeholder="Specify color" class="small hidden">
+            </div>
+        </div>
+
+        <!-- Contact, Birthplace, Food, Message -->
+        <label>Contact Number</label>
+        <input type="text" name="contact">
+
+        <label>Birthplace</label>
+        <input type="text" name="birthplace">
+
+        <label>Favorite Food</label>
+        <select name="favorite_food">
+            <option></option>
+            <option>Pizza</option>
+            <option>Burger</option>
+            <option>Chicken</option>
+            <option>Pasta</option>
+        </select>
+
+        <label>Short Message</label>
+        <textarea name="message" placeholder="Type your message here..."></textarea>
+
+        <button type="submit">Save Friend</button>
+    </form>
+</div>
+
+<script>
+function uploadPhoto(){
+    document.getElementById("photoInput").click();
+}
+
+function loadPhoto(event){
+    var image = document.getElementById("photoPreview");
+    var text = document.getElementById("uploadText");
+    image.src = URL.createObjectURL(event.target.files[0]);
+    text.style.display="none";
+}
+
+function showGenderOther(){
+    document.getElementById("genderSpecify").classList.remove("hidden");
+}
+
+function hideGenderOther(){
+    document.getElementById("genderSpecify").classList.add("hidden");
+}
+
+function toggleColorOther(){
+    var check=document.getElementById("colorOther");
+    var input=document.getElementById("colorSpecify");
+
+    if(check.checked){
+        input.classList.remove("hidden");
+    }else{
+        input.classList.add("hidden");
+    }
+}
+</script>
+
+</body>
+</html>
